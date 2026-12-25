@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kriya Katha Studios</title>
+  <meta name="description" content="Kriya Katha Studios — Stories · History · Craft. Personal YouTube Shorts publishing tool." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <style>
+    :root {
+      --bg: #16191e;
+      --card: #1e232a;
+      --gold: #daa63e;
+      --cream: #f0e8d6;
+      --muted: #b0aa9c;
+      --rust: #ba422e;
+      --border: rgba(218, 166, 62, 0.24);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 24%, rgba(218, 166, 62, 0.14), transparent 52%), var(--bg);
+      color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      line-height: 1.6;
+    }
+    main {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2.75rem 2rem;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .logo {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(218, 166, 62, 0.45), 0 12px 28px rgba(0, 0, 0, 0.5);
+      margin-bottom: 1.25rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 2.75rem);
+      letter-spacing: 0.12em;
+      font-weight: 800;
+      color: var(--cream);
+      text-transform: uppercase;
+    }
+    .sub {
+      margin: 0.25rem 0 0.75rem;
+      font-size: 0.95rem;
+      letter-spacing: 0.34em;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .tagline {
+      margin: 0 auto 2rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    p {
+      margin: 0 auto 1.15rem;
+      max-width: 54ch;
+      color: #e2dac9;
+      font-size: 1rem;
+    }
+    .links {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: background 0.15s ease;
+    }
+    a:hover {
+      background: rgba(218, 166, 62, 0.12);
+    }
+    footer {
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="logo.png" alt="Kriya Katha Studios emblem" class="logo" />
+    <h1>Kriya Katha</h1>
+    <div class="sub">Studios</div>
+    <div class="tagline">Stories &middot; History &middot; Craft</div>
+
+    <p>
+      <strong>Kriya Katha Studios</strong> creates short, researched history and storytelling videos
+      for YouTube Shorts.
+    </p>
+    <p>
+      This application is a personal automation tool used solely by the channel owner to upload
+      original videos to the Kriya Katha Studios YouTube channel via the official YouTube Data API v3.
+      It requests only the minimal upload permission (<code>youtube.upload</code>) and is not offered
+      as a public service to third-party users.
+    </p>
+
+    <div class="links">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="mailto:kriyakathastudios@gmail.com">Contact</a>
+    </div>
+  </main>
+  <footer>&copy; 2026 Kriya Katha Studios &middot; kriyakathastudios@gmail.com</footer>
+</body>
+</html>
