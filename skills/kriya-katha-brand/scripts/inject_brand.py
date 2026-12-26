@@ -2,10 +2,12 @@
 """Zero-dependency helper for the Kriya Katha Studios STRATA brand skill.
 
 Commands:
-  tokens                                        Print CSS :root variables
-  list                                          List every bundled brand asset
-  inject --channel <key> --dest <dir>           Copy channel assets + tokens into any project
-  outro  --input <mp4> --aspect <16x9|9x16>     Append official STRATA outro via ffmpeg
+  tokens                                            Print CSS :root variables
+  list                                              List every bundled brand asset
+  inject --channel <key> --dest <dir>               Copy channel kit + tokens into any project
+  outro  --input <mp4> --aspect <16x9|9x16>         Append channel STRATA outro via ffmpeg
+         [--channel <key>] --output <mp4>
+  intro  --input <mp4> --aspect <16x9|9x16>         Prepend 2.6s STRATA opening sting via ffmpeg
          --output <mp4>
 """
 
@@ -53,21 +55,19 @@ def cmd_list(_args):
 def cmd_inject(args):
     t = load_tokens()
     ch_key = args.channel
-    if ch_key not in t["channels"]:
-        sys.exit(f"Unknown channel '{ch_key}'. Choose from: {', '.join(t['channels'].keys())}")
     ch = t["channels"][ch_key]
     dest = os.path.abspath(args.dest)
     os.makedirs(dest, exist_ok=True)
 
     copied = []
-    # Channel-specific logos
     for label, rel in ch["assets"].items():
+        if args.logos_only and label not in ("avatar", "transparent1080", "transparent512", "watermark", "svg", "svgTransparent", "lowerThird"):
+            continue
         src = os.path.join(SKILL_ROOT, rel)
         dst = os.path.join(dest, os.path.basename(rel))
         shutil.copy2(src, dst)
         copied.append((label, dst))
 
-    # Shared production assets (overlays, templates, banner, outros)
     for label, rel in t["sharedAssets"].items():
         if args.logos_only and label not in ("lowerThirdLight", "lowerThirdDark", "divider"):
             continue
@@ -76,7 +76,6 @@ def cmd_inject(args):
         shutil.copy2(src, dst)
         copied.append((label, dst))
 
-    # Write strata-tokens.css
     p = t["palette"]
     css_path = os.path.join(dest, "strata-tokens.css")
     with open(css_path, "w", encoding="utf-8") as f:
@@ -96,7 +95,6 @@ def cmd_inject(args):
             "}\n"
         )
 
-    # Write active strata-brand.json manifest
     manifest = {
         "brand": t["brand"],
         "system": t["system"],
@@ -120,56 +118,55 @@ def cmd_inject(args):
     print(f"  Manifest:     {manifest_path}")
 
 
-def cmd_outro(args):
+def concat_videos(first_path, second_path, w, h, out_path):
     if not shutil.which("ffmpeg"):
-        sys.exit("ffmpeg is required on PATH to append the STRATA outro.")
-    t = load_tokens()
-    outro_rel = t["sharedAssets"]["outro16x9"] if args.aspect == "16x9" else t["sharedAssets"]["outro9x16"]
-    outro_path = os.path.join(SKILL_ROOT, outro_rel)
-    w, h = (1920, 1080) if args.aspect == "16x9" else (1080, 1920)
-    # Probe whether input has an audio stream
-    probe = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0", args.input],
-        capture_output=True, text=True
+        sys.exit("ffmpeg is required on PATH.")
+    def has_audio(p):
+        r = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0", p],
+            capture_output=True, text=True
+        )
+        return bool(r.stdout.strip())
+    a0_ok, a1_ok = has_audio(first_path), has_audio(second_path)
+    def dur(p):
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
+                           capture_output=True, text=True, check=True)
+        return float(r.stdout.strip())
+    v_part = (
+        f"[0:v]scale={w}:{h}:force_original_aspect_ratio=decrease,"
+        f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=#0D1117,setsar=1,fps=30,format=yuv420p[v0];"
+        f"[1:v]scale={w}:{h}:force_original_aspect_ratio=decrease,"
+        f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=#0D1117,setsar=1,fps=30,format=yuv420p[v1];"
     )
-    has_audio = bool(probe.stdout.strip())
-    if has_audio:
-        fc = (
-            f"[0:v]scale={w}:{h}:force_original_aspect_ratio=decrease,"
-            f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=#0D1117,setsar=1,fps=30,format=yuv420p[v0];"
-            f"[1:v]scale={w}:{h},setsar=1,fps=30,format=yuv420p[v1];"
-            f"[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[a0];"
-            f"[1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[a1];"
-            f"[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]"
-        )
-        cmd = [
-            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-            "-i", args.input, "-i", outro_path,
-            "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-            args.output,
-        ]
-    else:
-        fc = (
-            f"[0:v]scale={w}:{h}:force_original_aspect_ratio=decrease,"
-            f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=#0D1117,setsar=1,fps=30,format=yuv420p[v0];"
-            f"[1:v]scale={w}:{h},setsar=1,fps=30,format=yuv420p[v1];"
-            f"anullsrc=r=48000:cl=stereo[a0];"
-            f"[1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[a1];"
-            f"[v0][v1]concat=n=2:v=1:a=0[v];"
-            f"[a0][a1]concat=n=2:v=0:a=1[a]"
-        )
-        cmd = [
-            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-            "-i", args.input, "-i", outro_path,
-            "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-shortest",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-            args.output,
-        ]
-    subprocess.run(cmd, check=True)
-    print(f"Wrote {args.output} with official STRATA {args.aspect} outro.")
+    a0 = "[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[a0];" if a0_ok else f"anullsrc=r=48000:cl=stereo:d={dur(first_path):.3f}[a0];"
+    a1 = "[1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[a1];" if a1_ok else f"anullsrc=r=48000:cl=stereo:d={dur(second_path):.3f}[a1];"
+    fc = v_part + a0 + a1 + "[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]"
+    subprocess.run([
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+        "-i", first_path, "-i", second_path,
+        "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+        out_path,
+    ], check=True)
+
+
+def cmd_outro(args):
+    t = load_tokens()
+    key = "outro16x9" if args.aspect == "16x9" else "outro9x16"
+    outro_path = os.path.join(SKILL_ROOT, t["channels"][args.channel]["assets"][key])
+    w, h = (1920, 1080) if args.aspect == "16x9" else (1080, 1920)
+    concat_videos(args.input, outro_path, w, h, args.output)
+    print(f"Wrote {args.output} with {args.channel} STRATA {args.aspect} outro.")
+
+
+def cmd_intro(args):
+    t = load_tokens()
+    key = "intro16x9" if args.aspect == "16x9" else "intro9x16"
+    intro_path = os.path.join(SKILL_ROOT, t["sharedAssets"][key])
+    w, h = (1920, 1080) if args.aspect == "16x9" else (1080, 1920)
+    concat_videos(intro_path, args.input, w, h, args.output)
+    print(f"Wrote {args.output} with official STRATA {args.aspect} opening sting.")
 
 
 def main():
@@ -182,15 +179,21 @@ def main():
     p_inj = sub.add_parser("inject", help="Copy channel brand kit + tokens into a target directory")
     p_inj.add_argument("--channel", default="parent", choices=["parent", "mythos", "charitra", "vidhi"])
     p_inj.add_argument("--dest", required=True)
-    p_inj.add_argument("--logos-only", action="store_true", help="Copy logos and overlays only")
+    p_inj.add_argument("--logos-only", action="store_true", help="Copy logos and lower-thirds only")
 
-    p_out = sub.add_parser("outro", help="Append official STRATA outro MP4 to a video")
+    p_out = sub.add_parser("outro", help="Append official channel STRATA outro MP4 to a video")
     p_out.add_argument("--input", required=True)
     p_out.add_argument("--aspect", required=True, choices=["16x9", "9x16"])
+    p_out.add_argument("--channel", default="parent", choices=["parent", "mythos", "charitra", "vidhi"])
     p_out.add_argument("--output", required=True)
 
+    p_in = sub.add_parser("intro", help="Prepend official 2.6s STRATA opening sting to a video")
+    p_in.add_argument("--input", required=True)
+    p_in.add_argument("--aspect", required=True, choices=["16x9", "9x16"])
+    p_in.add_argument("--output", required=True)
+
     args = ap.parse_args()
-    {"tokens": cmd_tokens, "list": cmd_list, "inject": cmd_inject, "outro": cmd_outro}[args.cmd](args)
+    {"tokens": cmd_tokens, "list": cmd_list, "inject": cmd_inject, "outro": cmd_outro, "intro": cmd_intro}[args.cmd](args)
 
 
 if __name__ == "__main__":

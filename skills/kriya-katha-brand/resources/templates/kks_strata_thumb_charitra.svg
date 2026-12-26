@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+  <filter id="grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.88" numOctaves="2" stitchTiles="stitch" result="n"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.94  0 0 0 0 0.92  0 0 0 0 0.88  0 0 0 0.015 0" in="n" result="g"/>
+    <feComposite operator="over" in="g" in2="SourceGraphic"/>
+  </filter>
+</defs>
+  <rect width="1280" height="720" fill="#0D1117" filter="url(#grain)"/>
+  <rect x="34" y="34" width="1212" height="652" fill="none" stroke="#EFECE4" stroke-width="2.5" opacity="0.88"/>
+  <rect x="44" y="44" width="1192" height="632" fill="none" stroke="#C89D54" stroke-width="1" opacity="0.58"/>
+  <g stroke="#2E5E66" stroke-width="4" fill="none" stroke-linecap="square">
+    <path d="M34 78 L34 34 L78 34"/><path d="M1202 34 L1246 34 L1246 78"/><path d="M34 642 L34 686 L78 686"/>
+  </g>
+  <line x1="736" y1="84" x2="736" y2="636" stroke="#C89D54" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.6"/>
+  <g transform="translate(758, 102) scale(0.478)">
+    
+  <defs>
+    
+  <filter id="charitra_grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.88" numOctaves="2" stitchTiles="stitch" result="n"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.94  0 0 0 0 0.92  0 0 0 0 0.88  0 0 0 0.015 0" in="n" result="g"/>
+    <feComposite operator="over" in="g" in2="SourceGraphic"/>
+  </filter>
+
+    <clipPath id="charitra_sap"><circle cx="540" cy="540" r="384"/></clipPath>
+    <mask id="charitra_em"><rect width="1080" height="1080" fill="white"/><circle cx="608" cy="378" r="142" fill="black"/></mask>
+  </defs>
+  <circle cx="540" cy="540" r="388" fill="#0D1117"/>
+  <g clip-path="url(#charitra_sap)">
+  <line x1="540" y1="210" x2="540" y2="395" stroke="#C89D54" stroke-width="4" opacity="0.7"/>
+  <polygon points="540,188 558,242 540,228 522,242" fill="#EFECE4"/>
+  <circle cx="540" cy="316" r="46" fill="none" stroke="#C89D54" stroke-width="5"/>
+  <circle cx="540" cy="316" r="14" fill="#C84B31"/>
+  <!-- Layered geological canyon strata filling 65% of aperture -->
+  <path d="M120 462 Q330 412 540 468 T960 444 L960 536 Q740 502 540 554 T120 526 Z" fill="#2E5E66"/>
+  <path d="M120 556 Q330 510 540 572 T960 548 L960 638 Q740 608 540 656 T120 628 Z" fill="#1D3C42"/>
+  <path d="M120 658 Q330 618 540 676 T960 656 L960 726 Q740 698 540 738 T120 714 Z" fill="#C89D54"/>
+  <path d="M120 746 Q330 712 540 768 T960 752 L960 834 Q740 806 540 848 T120 822 Z" fill="#C84B31"/>
+  <path d="M120 854 Q330 828 540 878 T960 864 L960 960 L120 960 Z" fill="#2E5E66"/>
+  <path d="M120 434 Q330 384 540 440 T960 416" fill="none" stroke="#EFECE4" stroke-width="7"/>
+</g>
+  <circle cx="540" cy="540" r="388" fill="none" stroke="#EFECE4" stroke-width="15"/>
+  <circle cx="540" cy="540" r="420" fill="none" stroke="#2E5E66" stroke-width="5"/>
+  <line x1="944.0" y1="540.0" x2="978.0" y2="540.0" stroke="#2E5E66" stroke-width="5"/><line x1="540.0" y1="944.0" x2="540.0" y2="978.0" stroke="#2E5E66" stroke-width="5"/><line x1="136.0" y1="540.0" x2="102.0" y2="540.0" stroke="#2E5E66" stroke-width="5"/><line x1="540.0" y1="136.0" x2="540.0" y2="102.0" stroke="#2E5E66" stroke-width="5"/>
+
+  </g>
+</svg>

@@ -12,10 +12,11 @@ description: >-
 
 # Kriya Katha Studios — STRATA Brand Skill
 
-Self-contained brand system carrying **all 57 production assets**, design
-tokens, verified copy, layout coordinates, and a zero-dependency injection
-helper. Whenever you create **any** visual, video, web, or written deliverable
-for Kriya Katha Studios or its sub-channels, apply this system automatically.
+Self-contained brand system carrying **all 98 production assets** across all
+four channels, design tokens, verified copy, layout coordinates, and a
+zero-dependency injection helper. Whenever you create **any** visual, video,
+web, or written deliverable for Kriya Katha Studios or its sub-channels, apply
+this system automatically.
 
 ## 1. Identify the Channel First
 
@@ -43,10 +44,10 @@ for Kriya Katha Studios or its sub-channels, apply this system automatically.
 
 ## 3. Inject Assets Automatically
 
-Run [inject_brand.py](./scripts/inject_brand.py) to pull exact tokens, logos, overlays, templates, and outros into any target project:
+Run [inject_brand.py](./scripts/inject_brand.py) to pull exact tokens, logos, banners, thumbnails, covers, lower-thirds, intros, and outros into any target project:
 
 ```bash
-# Inject complete brand kit for a channel (parent | mythos | charitra | vidhi)
+# Inject complete channel brand kit (parent | mythos | charitra | vidhi)
 python3 scripts/inject_brand.py inject --channel <key> --dest <target_dir>
 
 # Print CSS custom properties (:root) for web / HyperFrames / Remotion / HTML
@@ -55,20 +56,22 @@ python3 scripts/inject_brand.py tokens
 # List every bundled asset path
 python3 scripts/inject_brand.py list
 
-# Append the official animated STRATA outro to any video (requires ffmpeg)
-python3 scripts/inject_brand.py outro --input <video.mp4> --aspect <16x9|9x16> --output <final.mp4>
+# Prepend the 2.6s opening STRATA sting to any video (requires ffmpeg)
+python3 scripts/inject_brand.py intro --input <video.mp4> --aspect <16x9|9x16> --output <with_intro.mp4>
+
+# Append the channel-specific STRATA outro to any video (requires ffmpeg)
+python3 scripts/inject_brand.py outro --input <video.mp4> --aspect <16x9|9x16> --channel <key> --output <final.mp4>
 ```
 
 ## 4. Bundled Assets (`./resources/`)
 
-- `logos/` — Solid `1080×1080` avatars, `1080×1080` & `512×512` transparent RGBA cutouts, `150×150` YouTube corner watermarks, editable SVGs for all 4 channels, plus 4-channel lineup preview.
-- `banners/` — `2560×1440` text-free YouTube banner BG, composed mockup, safe-zone guide, editable SVG.
-- `templates/` — `1080×1920` Reels/Shorts cover (+ `4:5` crop guide), `1280×720` YouTube thumbnail frame, `1080×1080` YouTube intro post graphic, editable SVGs.
+- `logos/` — All 4 channels: solid `1080×1080` avatars, `1080×1080` & `512×512` transparent RGBA cutouts, `150×150` YouTube corner watermarks, editable SVGs, and 4-channel lineup preview.
+- `banners/` — `2560×1440` text-free YouTube banner BGs, composed mockups, editable SVGs for **all 4 channels**, plus parent safe-zone guide.
+- `templates/` — `1080×1920` Reels/Shorts covers (+ SVGs), `1280×720` YouTube thumbnail frames (+ SVGs), and `1080×1080` intro post graphics for **all 4 channels**, plus `4:5` crop guide.
 - `highlights/` — 6 normalized `1080×1080` circular highlight covers (+ SVGs) and grid preview.
-- `overlays/` — Transparent RGBA light & dark lower-thirds (`960×140`), chapter divider (`920×64`), editable SVGs.
-- `outros/` — Official animated MP4 outros with original royalty-free stereo audio:
-  - `kks_strata_outro_16x9.mp4` (`1920×1080`, `30fps`, `8.0s`) + End-Screen alignment guide
-  - `kks_strata_outro_9x16.mp4` (`1080×1920`, `30fps`, `4.0s`)
+- `overlays/` — Transparent RGBA lower-thirds (parent light/dark + Mythos, Charitra, Vidhi spoke plates), chapter divider (`920×64`), and editable SVGs.
+- `outros/` — Opening intro stings (`16:9` & `9:16`, `2.6s`) + official channel outros (`16:9` `8.0s` & `9:16` `4.0s`) for **all 4 channels**, with original royalty-free stereo audio, plus End-Screen guide.
+- `web/` — `og-image-1200x630.png`, `apple-touch-icon.png` (`180×180`), `favicon-32x32.png`.
 
 ## 5. Integration Checklist
 

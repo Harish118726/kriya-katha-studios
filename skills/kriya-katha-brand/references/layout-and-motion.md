@@ -27,18 +27,17 @@
 - **Text offset:** `x: 152` inside the bar (`#0D1117` on light / `#EFECE4` on dark), `28px` semibold primary + optional `18px` source note.
 - **Motion:** slide left-to-right `0.3s` ease-out, hold `3.5s`, slide out `0.25s`.
 
-## Official Animated Outros (with Synthesized Stereo Audio)
-- **16:9 YouTube End-Screen:** `resources/outros/kks_strata_outro_16x9.mp4` (`1920×1080`, `30fps`, `8.0s`, H.264/AAC)
-  - Start YouTube Studio End-Screen elements at `0:02.4` of the outro segment:
-    - Left video card (`580×326`): `x: 196 → 776`, `y: 504 → 830`
-    - Center Subscribe circle (`212px` dia): `x: 854 → 1066`, `y: 561 → 773`
-    - Right video card (`580×326`): `x: 1144 → 1724`, `y: 504 → 830`
-- **9:16 Shorts / Reels Outro:** `resources/outros/kks_strata_outro_9x16.mp4` (`1080×1920`, `30fps`, `4.0s`, H.264/AAC)
-- **Audio Sting:** Original synthesized D-major-9 open-fifths drone + airy swell + crystalline A4/E5 chime (`1.55s` on 16:9, `1.25s` on 9:16). 100% royalty-free and Content ID safe.
-
-## 2.5-Second Animated Opening Sting Spec (Optional for Future Intros)
-Because every emblem SVG is cleanly layered:
-1. `0.0s → 0.7s`: 4 geological strata bands rise sequentially from below aperture (`ease-out-expo`).
-2. `0.6s → 1.3s`: Warm Chalk mountain ridge draws left-to-right (`stroke-dashoffset`).
-3. `1.1s → 1.9s`: Terracotta eclipse rises behind ridge; tilted brass orbital arc sweeps around.
-4. `1.8s → 2.5s`: Outer degree-ticked aperture locks in; wordmark fades up.
+## Official Animated Intros & Outros (Synthesized Stereo Audio)
+- **Opening Intro Stings (`2.6s` H.264/AAC, `30fps`):**
+  - `resources/outros/kks_strata_intro_16x9.mp4` (`1920×1080`)
+  - `resources/outros/kks_strata_intro_9x16.mp4` (`1080×1920`)
+- **Channel Outros (`16:9` `8.0s` / `9:16` `4.0s`, H.264/AAC, `30fps`):**
+  - Parent: `kks_strata_outro_16x9.mp4`, `kks_strata_outro_9x16.mp4`
+  - Mythos: `kks_strata_outro_mythos_16x9.mp4`, `kks_strata_outro_mythos_9x16.mp4`
+  - Charitra: `kks_strata_outro_charitra_16x9.mp4`, `kks_strata_outro_charitra_9x16.mp4`
+  - Vidhi: `kks_strata_outro_vidhi_16x9.mp4`, `kks_strata_outro_vidhi_9x16.mp4`
+- **YouTube Studio End-Screen Coordinates (start at `0:02.4` of any `16:9` outro):**
+  - Left video card (`580×326`): `x: 196 → 776`, `y: 504 → 830`
+  - Center Subscribe circle (`212px` dia): `x: 854 → 1066`, `y: 561 → 773`
+  - Right video card (`580×326`): `x: 1144 → 1724`, `y: 504 → 830`
+- **Audio Sting:** Original synthesized D-major-9 open-fifths drone + airy swell + crystalline A4/E5 chime (pitch-tinted per sub-channel: Mythos `0.94×`, Charitra `1.00×`, Vidhi `1.12×`). 100% royalty-free and Content ID safe.

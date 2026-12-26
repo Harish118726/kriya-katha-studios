@@ -41,8 +41,8 @@ Once installed, the skill provides:
 - `references/brand-tokens.json` — Machine-readable colors, fonts, handles & safe zones
 - `references/channel-matrix.md` — Verified YouTube Abouts, IG bios, intro post & pinned comment copy
 - `references/layout-and-motion.md` — Exact pixel coordinates for YouTube banners, thumbnails, Reels covers, lower-thirds & end screens
-- `resources/` — **57 production files** (all 4 channel logos in PNG/RGBA/SVG, watermarks, YouTube banner & mockup, 6 highlight covers, Reels/Shorts & thumbnail frames, intro post graphic, light/dark lower-thirds, divider & both animated MP4 outros)
-- `scripts/inject_brand.py` — Zero-dependency CLI helper to inject assets/tokens into any project or append the official STRATA outro via `ffmpeg`
+- `resources/` — **98 production files** across all 4 channels: logos (`PNG` + transparent `RGBA` + watermarks + `SVG`s), YouTube banners & mockups, Reels/Shorts & thumbnail frames, intro post cards, 6 highlight covers, parent & spoke lower-thirds, divider, 2.6s opening intro stings, 16:9 & 9:16 channel outros, and web OG/favicon assets
+- `scripts/inject_brand.py` — Zero-dependency CLI helper to inject channel assets/tokens into any project or prepend/append official STRATA intro stings & outros via `ffmpeg`
 
 ```bash
 # Copy parent or spoke brand assets + CSS/JSON tokens into any project
@@ -52,8 +52,9 @@ python3 skills/kriya-katha-brand/scripts/inject_brand.py inject --channel mythos
 # Print CSS custom properties
 python3 skills/kriya-katha-brand/scripts/inject_brand.py tokens
 
-# Append the official animated STRATA outro to any video (requires ffmpeg)
-python3 skills/kriya-katha-brand/scripts/inject_brand.py outro --input video.mp4 --aspect 9x16 --output final.mp4
+# Prepend the 2.6s opening STRATA sting & append a channel-matched outro (requires ffmpeg)
+python3 skills/kriya-katha-brand/scripts/inject_brand.py intro --input raw.mp4 --aspect 9x16 --output with_intro.mp4
+python3 skills/kriya-katha-brand/scripts/inject_brand.py outro --input with_intro.mp4 --aspect 9x16 --channel mythos --output final.mp4
 ```
 
 ---
@@ -66,18 +67,22 @@ python3 skills/kriya-katha-brand/scripts/inject_brand.py outro --input video.mp4
 ├── index.html                        # GitHub Pages studio hub + uploader notice
 ├── privacy.html                      # Google OAuth / YouTube API privacy policy
 ├── logo.png                          # Parent STRATA emblem (512×512 RGBA)
+├── og-image.png                      # Social Open Graph share card (1200×630)
+├── apple-touch-icon.png              # Web touch icon (180×180)
+├── favicon-32x32.png                 # Browser favicon (32×32)
 ├── README.md
 └── skills/
     └── kriya-katha-brand/            # Self-contained portable skill + brand kit
         ├── SKILL.md
         ├── references/
         ├── resources/
-        │   ├── banners/
-        │   ├── highlights/
-        │   ├── logos/
-        │   ├── outros/
-        │   ├── overlays/
-        │   └── templates/
+        │   ├── banners/              # All 4 channels: 2560×1440 BG, mockups, SVGs
+        │   ├── highlights/           # 6 normalized 1080×1080 covers + SVGs
+        │   ├── logos/                # All 4 channels: solid, RGBA, watermarks, SVGs
+        │   ├── outros/               # 2.6s intro stings + 4-channel 16:9 / 9:16 outros
+        │   ├── overlays/             # Parent & spoke lower-thirds + divider (RGBA + SVG)
+        │   ├── templates/            # All 4 channels: Reels, thumbs, intro posts + SVGs
+        │   └── web/                  # OG card, touch icon, favicon
         └── scripts/
             └── inject_brand.py
 ```

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="2560" height="1440">
+  <defs>
+  <filter id="grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.88" numOctaves="2" stitchTiles="stitch" result="n"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.94  0 0 0 0 0.92  0 0 0 0 0.88  0 0 0 0.015 0" in="n" result="g"/>
+    <feComposite operator="over" in="g" in2="SourceGraphic"/>
+  </filter>
+</defs>
+  <rect width="2560" height="1440" fill="#0D1117" filter="url(#grain)"/>
+  
+          <g stroke="#2E5E66" stroke-width="2" fill="none" opacity="0.6">
+            <circle cx="190" cy="260" r="140"/>
+            <circle cx="190" cy="260" r="96" stroke="#C89D54"/>
+            <line x1="190" y1="90" x2="190" y2="430"/><line x1="20" y1="260" x2="360" y2="260"/>
+            <circle cx="2370" cy="260" r="140"/>
+            <circle cx="2370" cy="260" r="96" stroke="#C89D54"/>
+            <line x1="2370" y1="90" x2="2370" y2="430"/><line x1="2200" y1="260" x2="2540" y2="260"/>
+          </g>
+          <path d="M0 1002 Q480 946 960 1020 T1920 1010 T2560 976 L2560 1082 Q2040 1118 1280 1088 T0 1094 Z" fill="#2E5E66"/>
+          <path d="M0 1098 Q520 1054 1040 1126 T2080 1112 T2560 1088 L2560 1192 Q1920 1220 1280 1184 T0 1196 Z" fill="#1D3C42"/>
+          <path d="M0 1202 Q640 1168 1280 1222 T2560 1204 L2560 1296 Q1920 1320 1280 1294 T0 1304 Z" fill="#C89D54"/>
+          <path d="M0 1310 Q640 1288 1280 1324 T2560 1308 L2560 1440 L0 1440 Z" fill="#C84B31"/>
+        
+  <line x1="0" y1="68" x2="2560" y2="68" stroke="#EFECE4" stroke-width="2.5" opacity="0.82"/>
+  <line x1="0" y1="82" x2="2560" y2="82" stroke="#2E5E66" stroke-width="1.5" opacity="0.72"/>
+  <g stroke="#2E5E66" stroke-width="1.5" opacity="0.55">
+    <line x1="160" y1="68" x2="160" y2="96"/><line x1="320" y1="68" x2="320" y2="96"/><line x1="480" y1="68" x2="480" y2="96"/><line x1="640" y1="68" x2="640" y2="96"/><line x1="800" y1="68" x2="800" y2="96"/><line x1="960" y1="68" x2="960" y2="96"/><line x1="1120" y1="68" x2="1120" y2="96"/><line x1="1280" y1="68" x2="1280" y2="96"/><line x1="1440" y1="68" x2="1440" y2="96"/><line x1="1600" y1="68" x2="1600" y2="96"/><line x1="1760" y1="68" x2="1760" y2="96"/><line x1="1920" y1="68" x2="1920" y2="96"/><line x1="2080" y1="68" x2="2080" y2="96"/><line x1="2240" y1="68" x2="2240" y2="96"/><line x1="2400" y1="68" x2="2400" y2="96"/>
+  </g>
+  <g stroke="#2E5E66" stroke-width="2" fill="none" opacity="0.45">
+    <path d="M492 544 L492 496 L540 496"/><path d="M2020 496 L2068 496 L2068 544"/>
+    <path d="M492 896 L492 944 L540 944"/><path d="M2020 944 L2068 944 L2068 896"/>
+  </g>
+</svg>
