@@ -1,0 +1,104 @@
+{
+  "brand": "Kriya Katha Studios",
+  "system": "STRATA",
+  "tagline": "Stories written in earth, time, and starlight.",
+  "altTagline": "Every era leaves a contour. We trace it.",
+  "contactEmail": "kriyakathastudios@gmail.com",
+  "website": "https://harish118726.github.io/kriya-katha-studios/",
+  "repo": "https://github.com/Harish118726/kriya-katha-studios",
+  "palette": {
+    "obsidian": "#0D1117",
+    "surface": "#131922",
+    "chalk": "#EFECE4",
+    "terracotta": "#C84B31",
+    "teal": "#2E5E66",
+    "tealDeep": "#1D3C42",
+    "brass": "#C89D54"
+  },
+  "typography": {
+    "display": "Libre Baskerville, Newsreader, Georgia, serif",
+    "ui": "Inter, Space Grotesk, -apple-system, BlinkMacSystemFont, sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, monospace"
+  },
+  "safeZones": {
+    "avatar": { "width": 1080, "height": 1080, "crop": "circular" },
+    "youtubeBanner": { "width": 2560, "height": 1440, "safeBox": { "x": 507, "y": 508, "w": 1546, "h": 423 } },
+    "reelsCover": { "width": 1080, "height": 1920, "feedCrop4x5": { "x": 0, "y": 285, "w": 1080, "h": 1350 } },
+    "youtubeThumbnail": { "width": 1280, "height": 720, "titleZone": { "x": 84, "y": 90, "w": 616, "h": 540 } },
+    "youtubeWatermark": { "width": 150, "height": 150, "display": "entire_video" },
+    "lowerThird": { "width": 960, "height": 140, "timeline1080p": { "x": 84, "y": 880 } }
+  },
+  "channels": {
+    "parent": {
+      "name": "Kriya Katha Studios",
+      "handle": "@kriyakathastudios",
+      "accent": "#EFECE4",
+      "focus": "Umbrella studio hub, manifestos, studio essays, process logs, press & sponsorships",
+      "assets": {
+        "avatar": "resources/logos/kks_strata_avatar_1080x1080.png",
+        "transparent1080": "resources/logos/kks_strata_emblem_transparent_1080.png",
+        "transparent512": "resources/logos/kks_strata_emblem_transparent_512.png",
+        "watermark": "resources/logos/kks_strata_yt_watermark_150x150.png",
+        "svg": "resources/logos/kks_strata_emblem.svg",
+        "svgTransparent": "resources/logos/kks_strata_emblem_transparent.svg"
+      }
+    },
+    "mythos": {
+      "name": "Kriya Mythos",
+      "handle": "@kriyamythos",
+      "accent": "#C84B31",
+      "focus": "World mythology, ancient epics, and cosmology from public-domain primary texts",
+      "assets": {
+        "avatar": "resources/logos/kks_strata_spoke_mythos_1080x1080.png",
+        "transparent1080": "resources/logos/kks_strata_spoke_mythos_transparent_1080.png",
+        "transparent512": "resources/logos/kks_strata_spoke_mythos_transparent_512.png",
+        "watermark": "resources/logos/kks_strata_spoke_mythos_yt_watermark_150x150.png",
+        "svg": "resources/logos/kks_strata_spoke_mythos.svg",
+        "svgTransparent": "resources/logos/kks_strata_spoke_mythos_transparent.svg"
+      }
+    },
+    "charitra": {
+      "name": "Kriya Charitra",
+      "handle": "@kriyacharitra",
+      "accent": "#2E5E66",
+      "focus": "Global history, ancient landscapes, architecture, trade routes, and deep time",
+      "assets": {
+        "avatar": "resources/logos/kks_strata_spoke_charitra_1080x1080.png",
+        "transparent1080": "resources/logos/kks_strata_spoke_charitra_transparent_1080.png",
+        "transparent512": "resources/logos/kks_strata_spoke_charitra_transparent_512.png",
+        "watermark": "resources/logos/kks_strata_spoke_charitra_yt_watermark_150x150.png",
+        "svg": "resources/logos/kks_strata_spoke_charitra.svg",
+        "svgTransparent": "resources/logos/kks_strata_spoke_charitra_transparent.svg"
+      }
+    },
+    "vidhi": {
+      "name": "Kriya Vidhi",
+      "handle": "@kriyavidhi",
+      "accent": "#C89D54",
+      "focus": "Cutaway visual explainers on engineering, physical mechanisms, craft, and everyday systems",
+      "assets": {
+        "avatar": "resources/logos/kks_strata_spoke_vidhi_1080x1080.png",
+        "transparent1080": "resources/logos/kks_strata_spoke_vidhi_transparent_1080.png",
+        "transparent512": "resources/logos/kks_strata_spoke_vidhi_transparent_512.png",
+        "watermark": "resources/logos/kks_strata_spoke_vidhi_yt_watermark_150x150.png",
+        "svg": "resources/logos/kks_strata_spoke_vidhi.svg",
+        "svgTransparent": "resources/logos/kks_strata_spoke_vidhi_transparent.svg"
+      }
+    }
+  },
+  "sharedAssets": {
+    "youtubeBannerBg": "resources/banners/kks_strata_yt_banner_2560x1440.png",
+    "youtubeBannerMockup": "resources/banners/kks_strata_yt_banner_mockup_2560x1440.png",
+    "youtubeBannerGuide": "resources/banners/kks_strata_yt_banner_safezone_guide.jpg",
+    "reelsCover": "resources/templates/kks_strata_reels_cover_1080x1920.png",
+    "reelsCoverGuide": "resources/templates/kks_strata_reels_cover_4x5_guide.jpg",
+    "youtubeThumbnail": "resources/templates/kks_strata_yt_thumb_1280x720.png",
+    "youtubeIntroPost": "resources/templates/kks_strata_yt_intro_post_1080x1080.png",
+    "lowerThirdLight": "resources/overlays/kks_strata_lower_third_light_transparent.png",
+    "lowerThirdDark": "resources/overlays/kks_strata_lower_third_dark_transparent.png",
+    "divider": "resources/overlays/kks_strata_divider_transparent.png",
+    "outro16x9": "resources/outros/kks_strata_outro_16x9.mp4",
+    "outro9x16": "resources/outros/kks_strata_outro_9x16.mp4",
+    "outroEndscreenGuide": "resources/outros/kks_strata_outro_16x9_endscreen_guide.jpg"
+  }
+}

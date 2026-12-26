@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="2560" height="1440">
+  <defs>
+  <filter id="grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.88" numOctaves="2" stitchTiles="stitch" result="n"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.94  0 0 0 0 0.92  0 0 0 0 0.88  0 0 0 0.015 0" in="n" result="g"/>
+    <feComposite operator="over" in="g" in2="SourceGraphic"/>
+  </filter>
+</defs>
+  <rect width="2560" height="1440" fill="#0D1117" filter="url(#grain)"/>
+
+  <!-- Upper sky orbital arcs on far left & right wings (stays OUTSIDE central 1546x423 box) -->
+  <g fill="none" opacity="0.65">
+    <ellipse cx="140" cy="210" rx="520" ry="200" stroke="#C89D54" stroke-width="2.5" transform="rotate(-12 140 210)"/>
+    <ellipse cx="140" cy="210" rx="640" ry="260" stroke="#2E5E66" stroke-width="2" transform="rotate(-12 140 210)"/>
+    <ellipse cx="2420" cy="210" rx="520" ry="200" stroke="#C89D54" stroke-width="2.5" transform="rotate(12 2420 210)"/>
+    <ellipse cx="2420" cy="210" rx="640" ry="260" stroke="#2E5E66" stroke-width="2" transform="rotate(12 2420 210)"/>
+  </g>
+  <!-- Sparse crisp celestial stars in outer sky -->
+  <polygon points="274,226 277.36,236.64 288,240 277.36,243.36 274,254 270.64,243.36 260,240 270.64,236.64" fill="#EFECE4"/>
+  <polygon points="2296,256 2298.88,265.12 2308,268 2298.88,270.88 2296,280 2293.12,270.88 2284,268 2293.12,265.12" fill="#EFECE4"/>
+  <circle cx="428" cy="182" r="4" fill="#C89D54"/>
+  <circle cx="2124" cy="198" r="4" fill="#C89D54"/>
+  <circle cx="196" cy="368" r="5" fill="#C84B31"/>
+  <circle cx="2368" cy="356" r="5" fill="#C84B31"/>
+
+  <!-- Sweeping geological strata ribbons anchored along the bottom & outer wings (below y=970 in center!) -->
+  <!-- Distant teal mountain silhouettes far left and far right -->
+  <path d="M0 960 L150 760 L290 885 L430 810 L560 980 L880 1120 L0 1160 Z" fill="#1D3C42" opacity="0.82"/>
+  <path d="M2560 960 L2410 760 L2270 885 L2130 810 L2000 980 L1680 1120 L2560 1160 Z" fill="#1D3C42" opacity="0.82"/>
+
+  <!-- Continuous sweeping Earth strata contours running edge-to-edge along lower band -->
+  <path d="M0 1050 Q420 970 860 1090 T1700 1086 T2560 1030 L2560 1120 Q2040 1165 1280 1124 T0 1134 Z" fill="#2E5E66"/>
+  <path d="M0 1148 Q520 1096 1040 1164 T2060 1142 T2560 1136 L2560 1236 Q1920 1264 1280 1222 T0 1244 Z" fill="#C84B31"/>
+  <path d="M0 1260 Q640 1220 1280 1272 T2560 1252 L2560 1296 Q1920 1318 1280 1298 T0 1306 Z" fill="#C89D54"/>
+  <path d="M0 1320 Q640 1296 1280 1328 T2560 1316 L2560 1440 L0 1440 Z" fill="#1D3C42"/>
+
+  <!-- Crisp editorial top double hairline + elevation ruler ticks -->
+  <line x1="0" y1="68" x2="2560" y2="68" stroke="#EFECE4" stroke-width="2.5" opacity="0.85"/>
+  <line x1="0" y1="82" x2="2560" y2="82" stroke="#C89D54" stroke-width="1.5" opacity="0.65"/>
+  <g stroke="#C89D54" stroke-width="1.5" opacity="0.55">
+    <line x1="160" y1="68" x2="160" y2="96"/><line x1="320" y1="68" x2="320" y2="96"/><line x1="480" y1="68" x2="480" y2="96"/><line x1="640" y1="68" x2="640" y2="96"/><line x1="800" y1="68" x2="800" y2="96"/><line x1="960" y1="68" x2="960" y2="96"/><line x1="1120" y1="68" x2="1120" y2="96"/><line x1="1280" y1="68" x2="1280" y2="96"/><line x1="1440" y1="68" x2="1440" y2="96"/><line x1="1600" y1="68" x2="1600" y2="96"/><line x1="1760" y1="68" x2="1760" y2="96"/><line x1="1920" y1="68" x2="1920" y2="96"/><line x1="2080" y1="68" x2="2080" y2="96"/><line x1="2240" y1="68" x2="2240" y2="96"/><line x1="2400" y1="68" x2="2400" y2="96"/>
+  </g>
+  <!-- Subtle bottom rule above TV safe fold -->
+  <line x1="0" y1="1386" x2="2560" y2="1386" stroke="#EFECE4" stroke-width="2" opacity="0.5"/>
+
+  <!-- Subtle corner registration hairlines framing the 1546x423 safe box (x=507..2053, y=508..931) -->
+  <g stroke="#C89D54" stroke-width="2" fill="none" opacity="0.45">
+    <path d="M492 544 L492 496 L540 496"/>
+    <path d="M2020 496 L2068 496 L2068 544"/>
+    <path d="M492 896 L492 944 L540 944"/>
+    <path d="M2020 944 L2068 944 L2068 896"/>
+  </g>
+</svg>

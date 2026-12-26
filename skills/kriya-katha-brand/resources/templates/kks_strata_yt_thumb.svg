@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    
+  <filter id="grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.88" numOctaves="2" stitchTiles="stitch" result="n"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.94  0 0 0 0 0.92  0 0 0 0 0.88  0 0 0 0.015 0" in="n" result="g"/>
+    <feComposite operator="over" in="g" in2="SourceGraphic"/>
+  </filter>
+
+    <clipPath id="tap"><circle cx="1012" cy="360" r="246"/></clipPath>
+    <clipPath id="tframe"><rect x="44" y="44" width="1192" height="632"/></clipPath>
+    <mask id="tecl"><rect width="1280" height="720" fill="white"/><circle cx="1048" cy="212" r="56" fill="black"/></mask>
+  </defs>
+  <rect width="1280" height="720" fill="#0D1117" filter="url(#grain)"/>
+  <!-- Outer editorial hairline perimeter -->
+  <rect x="34" y="34" width="1212" height="652" fill="none" stroke="#EFECE4" stroke-width="2.5" opacity="0.88"/>
+  <rect x="44" y="44" width="1192" height="632" fill="none" stroke="#2E5E66" stroke-width="1" opacity="0.6"/>
+  <g stroke="#C89D54" stroke-width="4" fill="none" stroke-linecap="square">
+    <path d="M34 78 L34 34 L78 34"/>
+    <path d="M1202 34 L1246 34 L1246 78"/>
+    <path d="M34 642 L34 686 L78 686"/>
+  </g>
+  <!-- Subtle left-third datum divider line -->
+  <line x1="736" y1="84" x2="736" y2="636" stroke="#2E5E66" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.6"/>
+  <!-- Right third monumental STRATA aperture clipped strictly inside frame -->
+  <g clip-path="url(#tframe)">
+    <g clip-path="url(#tap)">
+      <polygon points="1148,208 1151.84,220.16 1164,224 1151.84,227.84 1148,240 1144.16,227.84 1132,224 1144.16,220.16" fill="#EFECE4"/>
+      <circle cx="888" cy="206" r="4" fill="#C89D54"/>
+      <g transform="translate(1012,248) rotate(-14)">
+        <ellipse cx="0" cy="0" rx="224" ry="56" fill="none" stroke="#C89D54" stroke-width="4"/>
+      </g>
+      <circle cx="1012" cy="236" r="68" fill="#C84B31"/>
+      <circle cx="1012" cy="236" r="68" fill="#EFECE4" mask="url(#tecl)" opacity="0.92"/>
+      <circle cx="1044" cy="216" r="56" fill="#0D1117"/>
+      <g transform="translate(1012,248) rotate(-14)">
+        <path d="M-224 0 A224 56 0 0 0 224 0" fill="none" stroke="#EFECE4" stroke-width="4"/>
+        <circle cx="-132" cy="45" r="10" fill="#C89D54" stroke="#0D1117" stroke-width="3"/>
+      </g>
+      <!-- Sculpted mountain ridge -->
+      <path d="M740 400 L852 318 L948 370 L1026 322 L1120 374 L1212 314 L1280 390 L1280 460 L740 460 Z" fill="#1D3C42"/>
+      <path d="M740 426 L822 346 L892 384 L978 308 L1042 378 L1128 334 L1206 392 L1280 342 L1280 460 L740 460 Z" fill="#0D1117"/>
+      <path d="M740 426 L822 346 L892 384 L978 308 L1042 378 L1128 334 L1206 392 L1280 342" fill="none" stroke="#EFECE4" stroke-width="6.5"/>
+      <!-- 4 geological strata bands -->
+      <path d="M740 434 Q880 402 1012 436 T1280 424 L1280 480 Q1140 456 1012 486 T740 474 Z" fill="#2E5E66"/>
+      <path d="M740 488 Q880 460 1012 498 T1280 488 L1280 540 Q1140 520 1012 548 T740 532 Z" fill="#C84B31"/>
+      <path d="M740 548 Q880 526 1012 560 T1280 550 L1280 584 Q1140 570 1012 592 T740 576 Z" fill="#C89D54"/>
+      <path d="M740 594 Q880 576 1012 606 T1280 596 L1280 650 L740 650 Z" fill="#1D3C42"/>
+    </g>
+    <!-- Crisp Chalk + Brass ring around aperture -->
+    <circle cx="1012" cy="360" r="248" fill="none" stroke="#EFECE4" stroke-width="8"/>
+    <circle cx="1012" cy="360" r="266" fill="none" stroke="#C89D54" stroke-width="2" opacity="0.72"/>
+  </g>
+</svg>

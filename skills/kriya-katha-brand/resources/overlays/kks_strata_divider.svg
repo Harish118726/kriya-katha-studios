@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 64" width="920" height="64">
+  <line x1="20" y1="32" x2="404" y2="32" stroke="#2E5E66" stroke-width="4"/>
+  <line x1="516" y1="32" x2="900" y2="32" stroke="#2E5E66" stroke-width="4"/>
+  <line x1="20" y1="18" x2="20" y2="46" stroke="#C89D54" stroke-width="4"/>
+  <line x1="900" y1="18" x2="900" y2="46" stroke="#C89D54" stroke-width="4"/>
+  <!-- Mini horizon peak + eclipsed dot center mark -->
+  <polygon points="460,10 486,32 460,54 434,32" fill="#C84B31"/>
+  <path d="M446 38 L456 26 L464 34 L472 24" fill="none" stroke="#EFECE4" stroke-width="3.5" stroke-linejoin="miter"/>
+  <line x1="404" y1="22" x2="404" y2="42" stroke="#EFECE4" stroke-width="2.5"/>
+  <line x1="516" y1="22" x2="516" y2="42" stroke="#EFECE4" stroke-width="2.5"/>
+</svg>

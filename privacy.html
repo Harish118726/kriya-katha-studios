@@ -5,77 +5,92 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — Kriya Katha Studios</title>
   <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #16191e;
-      --card: #1e232a;
-      --gold: #daa63e;
-      --cream: #f0e8d6;
-      --muted: #b0aa9c;
-      --border: rgba(218, 166, 62, 0.24);
+      --bg: #0d1117;
+      --card: #131922;
+      --brass: #c89d54;
+      --teal: #2e5e66;
+      --terra: #c84b31;
+      --chalk: #efece4;
+      --muted: rgba(239, 236, 228, 0.68);
+      --border: rgba(239, 236, 228, 0.14);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
-      color: var(--cream);
-      padding: 2.5rem 1.25rem;
+      color: var(--chalk);
+      padding: 2.5rem 0 0;
       line-height: 1.7;
     }
     main {
-      max-width: 720px;
-      margin: 0 auto;
+      max-width: 740px;
+      width: calc(100% - 2.5rem);
+      margin: 0 auto 3rem;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 2.5rem 2rem;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border-top: 3px solid var(--terra);
+      padding: 2.5rem 2.25rem;
     }
     .back {
-      display: inline-block;
-      margin-bottom: 1.25rem;
-      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+      color: var(--brass);
       text-decoration: none;
-      font-size: 0.92rem;
+      font-size: 0.85rem;
       font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
+    .back img { width: 24px; height: 24px; }
     h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.9rem;
-      color: var(--cream);
+      font-family: "Libre Baskerville", Georgia, serif;
+      margin: 0 0 0.35rem;
+      font-size: 1.95rem;
+      color: var(--chalk);
     }
     .updated {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
     }
     h2 {
+      font-family: "Libre Baskerville", Georgia, serif;
       margin: 1.75rem 0 0.5rem;
-      font-size: 1.15rem;
-      color: var(--gold);
+      font-size: 1.1rem;
+      color: var(--brass);
     }
     p, li {
-      color: #e2dac9;
-      font-size: 0.98rem;
+      color: rgba(239, 236, 228, 0.86);
+      font-size: 0.96rem;
     }
-    ul {
-      padding-left: 1.3rem;
-    }
-    a {
-      color: var(--gold);
-    }
+    ul { padding-left: 1.3rem; }
+    a { color: var(--brass); }
     code {
       background: rgba(255, 255, 255, 0.06);
-      padding: 0.1rem 0.35rem;
-      border-radius: 4px;
-      font-size: 0.92em;
+      padding: 0.12rem 0.38rem;
+      font-size: 0.9em;
+      color: var(--brass);
+    }
+    .strata-footer {
+      display: block;
+      width: 100%;
+      height: 60px;
     }
   </style>
 </head>
 <body>
   <main>
-    <a class="back" href="index.html">&larr; Kriya Katha Studios</a>
+    <a class="back" href="index.html"><img src="logo.png" alt="" />&larr; Kriya Katha Studios</a>
     <h1>Privacy Policy</h1>
     <div class="updated">Effective date: December 25, 2026</div>
 
@@ -129,5 +144,11 @@
       <a href="mailto:kriyakathastudios@gmail.com">kriyakathastudios@gmail.com</a>.
     </p>
   </main>
+
+  <svg class="strata-footer" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 24 Q360 4 720 28 T1440 16 L1440 50 Q1080 38 720 56 T0 46 Z" fill="#2e5e66"/>
+    <path d="M0 44 Q360 28 720 50 T1440 40 L1440 64 Q1080 54 720 68 T0 60 Z" fill="#c84b31"/>
+    <path d="M0 60 Q360 52 720 66 T1440 58 L1440 70 L0 70 Z" fill="#c89d54"/>
+  </svg>
 </body>
 </html>

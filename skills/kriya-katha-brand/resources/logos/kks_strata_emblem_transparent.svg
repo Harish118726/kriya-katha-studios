@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+  <defs>
+    
+  <filter id="grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.88" numOctaves="2" stitchTiles="stitch" result="n"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.94  0 0 0 0 0.92  0 0 0 0 0.88  0 0 0 0.015 0" in="n" result="g"/>
+    <feComposite operator="over" in="g" in2="SourceGraphic"/>
+  </filter>
+
+    <clipPath id="ap"><circle cx="540" cy="540" r="388"/></clipPath>
+    <mask id="eclipseMask">
+      <rect width="1080" height="1080" fill="white"/>
+      <circle cx="584" cy="310" r="82" fill="black"/>
+    </mask>
+  </defs>
+  
+  <!-- Subtle solid aperture fill so transparent cutouts stay rich obsidian inside -->
+  <circle cx="540" cy="540" r="392" fill="#0D1117"/>
+
+  <g clip-path="url(#ap)">
+    <!-- Sky background subtle starfield dots (minimal, intentional) -->
+    <circle cx="312" cy="296" r="5" fill="#C89D54" opacity="0.9"/>
+    <circle cx="762" cy="264" r="4.5" fill="#EFECE4" opacity="0.75"/>
+    <circle cx="394" cy="212" r="4" fill="#EFECE4" opacity="0.6"/>
+    <polygon points="706,336 710.8,351.2 726,356 710.8,360.8 706,376 701.2,360.8 686,356 701.2,351.2" fill="#EFECE4"/>
+
+    <!-- Back half of sweeping tilted planetary orbital ellipse -->
+    <g transform="translate(540, 344) rotate(-14)">
+      <ellipse cx="0" cy="0" rx="338" ry="86" fill="none" stroke="#C89D54" stroke-width="6" opacity="0.85"/>
+    </g>
+
+    <!-- Celestial Eclipse Disc (pure crisp Chalk crescent + Terracotta corona rim) -->
+    <circle cx="540" cy="340" r="96" fill="#C84B31"/>
+    <circle cx="540" cy="340" r="96" fill="#EFECE4" mask="url(#eclipseMask)"/>
+    <circle cx="584" cy="310" r="82" fill="#0D1117"/>
+    <circle cx="540" cy="340" r="96" fill="none" stroke="#C84B31" stroke-width="4" opacity="0.55"/>
+
+    <!-- Front half of orbital arc passing cleanly across sky & subtle planet bead -->
+    <g transform="translate(540, 344) rotate(-14)">
+      <path d="M-338 0 A338 86 0 0 0 338 0" fill="none" stroke="#EFECE4" stroke-width="5.5"/>
+      <circle cx="-212" cy="67" r="14" fill="#C89D54" stroke="#0D1117" stroke-width="5"/>
+    </g>
+
+    <!-- LANDSCAPE: Sculptural twin mountain ridge & central valley pass -->
+    <!-- Far ridge (subtle Mineral Teal silhouette) -->
+    <path d="M120 584 L286 452 L418 538 L556 474 L692 542 L822 444 L960 584 L960 660 L120 660 Z" fill="#1D3C42"/>
+    <!-- Primary sculpted ridge line (Warm Chalk backlit crests over Obsidian) -->
+    <path d="M120 618 L240 502 L344 558 L472 448 L560 546 L678 486 L790 564 L960 492 L960 668 L120 668 Z" fill="#0D1117"/>
+    <path d="M120 618 L240 502 L344 558 L472 448 L560 546 L678 486 L790 564 L960 492" fill="none" stroke="#EFECE4" stroke-width="9" stroke-linejoin="miter"/>
+    <!-- Highlight ridge facet shadow stroke -->
+    <polygon points="472,448 560,546 478,566 436,520" fill="#2E5E66" opacity="0.45"/>
+
+    <!-- EARTH & HISTORY: 4 bold curved geological strata / contour bands -->
+    <!-- Stratum 1: Mineral Teal -->
+    <path d="M120 634 Q315 588 540 634 T960 618 L960 694 Q750 660 540 704 T120 688 Z" fill="#2E5E66"/>
+    <!-- Stratum 2: Terracotta -->
+    <path d="M120 708 Q330 666 540 724 T960 710 L960 784 Q750 756 540 792 T120 768 Z" fill="#C84B31"/>
+    <!-- Stratum 3: Muted Brass (thinner golden sedimentary vein) -->
+    <path d="M120 788 Q330 756 540 812 T960 798 L960 842 Q750 822 540 854 T120 828 Z" fill="#C89D54"/>
+    <!-- Stratum 4: Deep Stratified Teal bottom bed -->
+    <path d="M120 848 Q330 824 540 872 T960 858 L960 960 L120 960 Z" fill="#1D3C42"/>
+    <!-- Crisp Warm Chalk contour divider highlight inside deep earth -->
+    <path d="M180 902 Q360 876 540 912 T900 898" fill="none" stroke="#EFECE4" stroke-width="4" opacity="0.45"/>
+  </g>
+
+  <!-- Aperture Double Frame: Crisp Warm Chalk primary circle + Brass meridian ticks -->
+  <circle cx="540" cy="540" r="392" fill="none" stroke="#EFECE4" stroke-width="16"/>
+  <circle cx="540" cy="540" r="422" fill="none" stroke="#C89D54" stroke-width="3.5" opacity="0.72"/>
+  <line x1="952.0" y1="540.0" x2="974.0" y2="540.0" stroke="#C89D54" stroke-width="4"/><line x1="896.8" y1="746.0" x2="915.9" y2="757.0" stroke="#C89D54" stroke-width="4"/><line x1="746.0" y1="896.8" x2="757.0" y2="915.9" stroke="#C89D54" stroke-width="4"/><line x1="540.0" y1="952.0" x2="540.0" y2="974.0" stroke="#C89D54" stroke-width="4"/><line x1="334.0" y1="896.8" x2="323.0" y2="915.9" stroke="#C89D54" stroke-width="4"/><line x1="183.2" y1="746.0" x2="164.1" y2="757.0" stroke="#C89D54" stroke-width="4"/><line x1="128.0" y1="540.0" x2="106.0" y2="540.0" stroke="#C89D54" stroke-width="4"/><line x1="183.2" y1="334.0" x2="164.1" y2="323.0" stroke="#C89D54" stroke-width="4"/><line x1="334.0" y1="183.2" x2="323.0" y2="164.1" stroke="#C89D54" stroke-width="4"/><line x1="540.0" y1="128.0" x2="540.0" y2="106.0" stroke="#C89D54" stroke-width="4"/><line x1="746.0" y1="183.2" x2="757.0" y2="164.1" stroke="#C89D54" stroke-width="4"/><line x1="896.8" y1="334.0" x2="915.9" y2="323.0" stroke="#C89D54" stroke-width="4"/>
+  <line x1="944.0" y1="540.0" x2="984.0" y2="540.0" stroke="#EFECE4" stroke-width="5"/><line x1="540.0" y1="944.0" x2="540.0" y2="984.0" stroke="#EFECE4" stroke-width="5"/><line x1="136.0" y1="540.0" x2="96.0" y2="540.0" stroke="#EFECE4" stroke-width="5"/><line x1="540.0" y1="136.0" x2="540.0" y2="96.0" stroke="#EFECE4" stroke-width="5"/>
+</svg>
