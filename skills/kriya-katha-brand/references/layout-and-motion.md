@@ -10,15 +10,23 @@
   - Sub: `STUDIOS` (`26px` bold sans, `+0.48em`, `#C84B31`)
   - Tagline: *Stories written in earth, time, and starlight.* (`30px` italic serif, `#EFECE4` at `85%`)
 
-## Reels / Shorts Cover (`1080×1920px`)
-- **Base file:** `resources/templates/kks_strata_reels_cover_1080x1920.png`
-- **Feed `4:5` crop safe zone:** `y: 285 → 1635` (`1080×1350px`)
-- Place desk kicker pill (`y ≈ 440`), headline (2–4 words, `y: 620 → 930`), and optional inset frame (`y: 960 → 1440`) above the miniature STRATA stamp (`y ≈ 1525`).
+## Reels / Shorts Cover (`1080×1920px`) — Required Asset
+- **Base files:** `resources/templates/kks_strata_reels_<channel>_1080x1920.png` (`parent` uses `kks_strata_reels_cover_1080x1920.png`).
+- **Feed `4:5` crop safe zone:** `y: 285 → 1635` (`1080×1350px`). Profile grid `3:4` crop is `y: 240 → 1680` — keeping all key text inside `y: 378 → 1615` protects both.
+- **Required composition (`scripts/inject_brand.py cover`):**
+  - Channel kicker pill (`y = 378 → 434`) + `96×4px` `#C89D54` rule (`y = 456`)
+  - Video hook headline (`2–6` words, `Libre Baskerville Bold`, `#EFECE4` with optional accent word, `y: 500 → 890` with hero image or `y: 500 → 1080` text-only)
+  - Optional hero still frame (`x: 132 → 948`, `y: 922 → 1370`, `816×448px`) + subtitle (`y = 1404`)
+  - Built-in STRATA miniature emblem (`y ≈ 1525`) + channel handle (`y = 1580`)
+- **Required video preview embedding (`scripts/inject_brand.py prepend-cover`):**
+  - Prepend `cover_9x16.png` at **`t = 0.0s`** for **`0.4s`** (`12` frames @ `30fps`, `48kHz` stereo audio).
+  - Pass **`thumb_offset=100`** (ms) on Instagram Reels resumable uploads so the profile grid & Collab grid display the branded cover instead of a blank frame.
+  - Validate with `scripts/inject_brand.py verify-preview --video <final.mp4> --at 0.1` (must pass non-blank contrast check).
 
-## YouTube Long-Form Thumbnail (`1280×720px`)
-- **Base file:** `resources/templates/kks_strata_yt_thumb_1280x720.png`
-- **Open title zone (left 57%):** `x: 84 → 700` on `#0D1117`
-- **Headline:** 2–4 words max, `Libre Baskerville Bold 96–112px`, `#EFECE4` with one accent word in `#C84B31` or `#C89D54`.
+## YouTube Long-Form Thumbnail (`1280×720px`) — Required Asset
+- **Base files:** `resources/templates/kks_strata_thumb_<channel>_1280x720.png` (`parent` uses `kks_strata_yt_thumb_1280x720.png`).
+- **Open title zone (left 57%):** `x: 88 → 692` on `#0D1117`
+- **Headline:** 2–6 words, `Libre Baskerville Bold` (auto-fitted `48–90px`), `#EFECE4` with optional accent word in `#C89D54` or `#C84B31`.
 - Keep bottom-right corner (`x > 1100, y > 620`) clear for YouTube's duration pill.
 
 ## Lower-Third Overlays (`960×140` RGBA)

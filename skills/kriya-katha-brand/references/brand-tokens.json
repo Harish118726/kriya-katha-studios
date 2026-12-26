@@ -29,6 +29,13 @@
     "lowerThird": { "width": 960, "height": 140, "timeline1080p": { "x": 84, "y": 880 } },
     "ogImage": { "width": 1200, "height": 630 }
   },
+  "requiredPreview": {
+    "assets": ["cover_9x16.png", "cover_16x9.png"],
+    "openingHoldSeconds": 0.4,
+    "instagramThumbOffsetMs": 100,
+    "mustInclude": ["channelKicker", "videoTitle", "strataEmblem", "channelHandle"],
+    "forbidBlankOrBlackFrame": true
+  },
   "channels": {
     "parent": {
       "name": "Kriya Katha Studios",

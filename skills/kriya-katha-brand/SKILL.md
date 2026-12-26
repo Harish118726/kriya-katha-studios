@@ -61,6 +61,19 @@ python3 scripts/inject_brand.py intro --input <video.mp4> --aspect <16x9|9x16> -
 
 # Append the channel-specific STRATA outro to any video (requires ffmpeg)
 python3 scripts/inject_brand.py outro --input <video.mp4> --aspect <16x9|9x16> --channel <key> --output <final.mp4>
+
+# REQUIRED: Generate branded preview/cover PNG on official STRATA template (title + branding, never blank)
+python3 scripts/inject_brand.py cover --channel <key> --aspect <9x16|16x9> \
+  --title "<2–6 word hook title>" --accent-word "<word>" \
+  --kicker "<CHANNEL · ERA>" --subtitle "<short tease>" \
+  --image <optional_hero_still.png> --output <cover.png>
+
+# REQUIRED: Embed the branded cover PNG as the opening preview frame (0.4s at t=0.0s) so IG/YT/Drive never show a blank thumbnail
+python3 scripts/inject_brand.py prepend-cover --cover <cover.png> --input <body_with_outro.mp4> \
+  --aspect <9x16|16x9> --duration 0.4 --output <final.mp4>
+
+# Verify any video's preview frame (default 0.1s) is non-blank and high-contrast
+python3 scripts/inject_brand.py verify-preview --video <final.mp4> --at 0.1
 ```
 
 ## 4. Bundled Assets (`./resources/`)
@@ -73,22 +86,31 @@ python3 scripts/inject_brand.py outro --input <video.mp4> --aspect <16x9|9x16> -
 - `outros/` — Opening intro stings (`16:9` & `9:16`, `2.6s`) + official channel outros (`16:9` `8.0s` & `9:16` `4.0s`) for **all 4 channels**, with original royalty-free stereo audio, plus End-Screen guide.
 - `web/` — `og-image-1200x630.png`, `apple-touch-icon.png` (`180×180`), `favicon-32x32.png`.
 
-## 5. Integration Checklist
+## 5. Required Deliverable Assets (Every Video)
+
+Every published video (Shorts, Reels, or long-form) **must** include:
+1. **`cover_9x16.png` (`1080×1920`)** — Required branded preview cover for vertical Shorts/Reels, built on the channel's `kks_strata_reels_<channel>_1080x1920.png` template with the **video title**, **channel kicker pill**, **optional hero visual**, and **handle + STRATA emblem** inside the `4:5` (`y: 285 → 1635`) and `3:4` (`y: 240 → 1680`) grid safe zones.
+2. **`cover_16x9.png` (`1280×720`)** — Required branded thumbnail for YouTube long-form / landscape embeds, built on `kks_strata_thumb_<channel>_1280x720.png` (keep bottom-right timestamp corner clear).
+3. **Embedded Opening Preview Frame (`0.4s` at `t=0.0s`)** — Never publish a video whose frame `0` (or Instagram `thumb_offset`) is black, faded-in, or unbranded. Embed `cover_9x16.png` / `cover_16x9.png` via `inject_brand.py prepend-cover --duration 0.4` and pass **`thumb_offset=100`** (ms) on Instagram Reels resumable uploads (or `cover_url` if externally hosted) so the profile grid, Collab grid, YouTube Shorts, Google Drive, and link previews always display the branded title card.
+
+## 6. Integration Checklist
 
 When generating any deliverable for Kriya Katha Studios:
 1. **Color & Type:** Load exact tokens from [brand-tokens.json](./references/brand-tokens.json); never drift from `#0D1117`, `#EFECE4`, `#C84B31`, `#2E5E66`, `#C89D54`.
 2. **Logos & Watermarks:** Always use the bundled transparent RGBA PNG or SVG for the active channel — never regenerate logos with an AI image generator.
-3. **Video Content:** Place lower-thirds (`light` on dark footage, `dark` on bright footage) and corner watermark (`150×150`, Entire Video); append `kks_strata_outro_16x9.mp4` or `kks_strata_outro_9x16.mp4` using `scripts/inject_brand.py outro`. Follow exact coordinates in [layout-and-motion.md](./references/layout-and-motion.md).
-4. **Copy & Compliance:** Follow [channel-matrix.md](./references/channel-matrix.md):
+3. **Branded Preview / Cover (Mandatory):** Generate `cover_9x16.png` (and `cover_16x9.png`) with `scripts/inject_brand.py cover` and embed the `0.4s` opening preview frame via `scripts/inject_brand.py prepend-cover` so **zero blank/black thumbnails** ever ship.
+4. **Video Content:** Place lower-thirds (`light` on dark footage, `dark` on bright footage) and corner watermark (`150×150`, Entire Video); append the matching channel STRATA outro (`kks_strata_outro_<channel>_16x9.mp4` or `_9x16.mp4`) using `scripts/inject_brand.py outro`. Follow exact coordinates in [layout-and-motion.md](./references/layout-and-motion.md).
+5. **Copy & Compliance:** Follow [channel-matrix.md](./references/channel-matrix.md):
    - Grounded, international editorial voice (zero hype words like "unleash", "revolutionary", "AI magic").
    - Public-domain / verified primary sources only, rewritten originally; respectful cultural representation.
    - Disclose AI-assisted visuals/audio accurately on YouTube Studio and Meta uploads.
    - Contact email: `kriyakathastudios@gmail.com`.
 
-## 6. Verification
+## 7. Verification
 
 After injecting assets or building content, confirm:
 1. Referenced logo/asset files exist in the target project and load cleanly (zero broken paths).
 2. Background, accent, and typography contrast match STRATA tokens verbatim.
-3. Text overlays stay inside platform safe zones (YouTube banner `1546×423`, Reels `4:5` center crop `y: 285→1635`, YT thumbnail bottom-right timestamp clear).
-4. Video exports end cleanly with the matching `16:9` or `9:16` STRATA outro and synced audio.
+3. **Branded preview passes `inject_brand.py verify-preview --video <final.mp4> --at 0.1`** (title + branding clearly visible inside `4:5` / `3:4` grid crop; never blank or solid black).
+4. Text overlays stay inside platform safe zones (YouTube banner `1546×423`, Reels `4:5` center crop `y: 285→1635`, YT thumbnail bottom-right timestamp clear).
+5. Video exports end cleanly with the matching `16:9` or `9:16` STRATA outro and synced audio.

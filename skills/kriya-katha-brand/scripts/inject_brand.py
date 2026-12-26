@@ -9,6 +9,11 @@ Commands:
          [--channel <key>] --output <mp4>
   intro  --input <mp4> --aspect <16x9|9x16>         Prepend 2.6s STRATA opening sting via ffmpeg
          --output <mp4>
+  cover  --channel <key> --aspect <9x16|16x9>       Generate required branded preview/cover PNG
+         --title "<text>" --output <png> [...]
+  prepend-cover --cover <png> --input <mp4>         Embed cover PNG as opening preview frame (0.4s)
+         --aspect <9x16|16x9> --output <mp4>        and verify it is non-blank
+  verify-preview --video <mp4> [--at 0.1]           Fail if the preview frame is blank or near-black
 """
 
 import argparse
@@ -169,6 +174,337 @@ def cmd_intro(args):
     print(f"Wrote {args.output} with official STRATA {args.aspect} opening sting.")
 
 
+def _hex_rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _find_font(candidates, fc_query=None):
+    for p in candidates:
+        if p and os.path.exists(p):
+            return p
+    if fc_query and shutil.which("fc-match"):
+        r = subprocess.run(["fc-match", "-f", "%{file}", fc_query], capture_output=True, text=True)
+        fp = r.stdout.strip()
+        if fp and os.path.exists(fp):
+            return fp
+    return None
+
+
+def _load_pil_font(kind, size):
+    from PIL import ImageFont
+    if kind == "display":
+        path = _find_font([
+            "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+            "/Library/Fonts/Georgia Bold.ttf",
+            "/System/Library/Fonts/Supplemental/Georgia Bold.ttf",
+            "C:/Windows/Fonts/georgiab.ttf",
+        ], "Libre Baskerville:weight=bold")
+    elif kind == "display_italic":
+        path = _find_font([
+            "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+            "/System/Library/Fonts/Supplemental/Georgia Italic.ttf",
+        ], "Libre Baskerville:slant=italic")
+    elif kind == "ui_bold":
+        path = _find_font([
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+            "C:/Windows/Fonts/arialbd.ttf",
+        ], "Inter:weight=bold")
+    else:
+        path = _find_font([
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+            "/System/Library/Fonts/Supplemental/Arial.ttf",
+            "C:/Windows/Fonts/arial.ttf",
+        ], "Inter:weight=regular")
+    if path:
+        return ImageFont.truetype(path, size=size)
+    return ImageFont.load_default()
+
+
+def _draw_tracked(draw, text, xy, font, fill, tracking=0, anchor="la"):
+    """Draw horizontally tracked text with simple left or center alignment."""
+    if not text:
+        return
+    widths = [draw.textbbox((0, 0), ch, font=font)[2] - draw.textbbox((0, 0), ch, font=font)[0] for ch in text]
+    total_w = sum(widths) + tracking * max(0, len(text) - 1)
+    x, y = xy
+    if anchor.startswith("m"):
+        x -= total_w / 2.0
+    elif anchor.startswith("r"):
+        x -= total_w
+    for ch, cw in zip(text, widths):
+        draw.text((x, y), ch, font=font, fill=fill)
+        x += cw + tracking
+
+
+def _wrap_words(draw, text, font, max_w):
+    words = text.split()
+    lines, cur = [], []
+    for w in words:
+        trial = " ".join(cur + [w])
+        bbox = draw.textbbox((0, 0), trial, font=font)
+        if cur and (bbox[2] - bbox[0]) > max_w:
+            lines.append(" ".join(cur))
+            cur = [w]
+        else:
+            cur.append(w)
+    if cur:
+        lines.append(" ".join(cur))
+    return lines
+
+
+def _fit_title_lines(draw, text, max_w, max_h, start_size, min_size=44, max_lines=4):
+    for sz in range(start_size, min_size - 1, -4):
+        font = _load_pil_font("display", sz)
+        lines = _wrap_words(draw, text, font, max_w)
+        if len(lines) > max_lines:
+            continue
+        line_h = int(sz * 1.16)
+        if line_h * len(lines) <= max_h:
+            longest = max((draw.textbbox((0, 0), ln, font=font)[2] for ln in lines), default=0)
+            if longest <= max_w:
+                return font, lines, line_h
+    font = _load_pil_font("display", min_size)
+    return font, _wrap_words(draw, text, font, max_w), int(min_size * 1.18)
+
+
+def _draw_accent_line(draw, line, x, y, font, base_rgb, accent_rgb, accent_word, center_x=None):
+    words = line.split()
+    space_w = draw.textbbox((0, 0), " ", font=font)[2]
+    word_ws = [draw.textbbox((0, 0), w, font=font)[2] for w in words]
+    total_w = sum(word_ws) + space_w * max(0, len(words) - 1)
+    cx = (center_x - total_w / 2.0) if center_x is not None else x
+    norm_accent = (accent_word or "").strip(".,!?:;—–-'\"()").lower()
+    for w, ww in zip(words, word_ws):
+        clean = w.strip(".,!?:;—–-'\"()").lower()
+        color = accent_rgb if (norm_accent and clean == norm_accent) else base_rgb
+        draw.text((cx, y), w, font=font, fill=color)
+        cx += ww + space_w
+
+
+def _check_image_not_blank(img, label="cover", box=None):
+    """Ensure preview/cover image has visible content (rejects solid/blank black frames)."""
+    from PIL import ImageStat
+    crop = img.crop(box) if box else img
+    gray = crop.convert("L")
+    stat = ImageStat.Stat(gray)
+    mean_l = stat.mean[0]
+    std_l = stat.stddev[0]
+    hist = gray.histogram()
+    total_px = sum(hist) or 1
+    bright_px = sum(hist[70:])
+    bright_ratio = bright_px / total_px
+    # A blank obsidian frame has mean ~15-18, std < 12, bright_ratio < 0.015.
+    if mean_l < 12 or std_l < 18 or bright_ratio < 0.025:
+        raise RuntimeError(
+            f"Blank/low-contrast {label} detected "
+            f"(mean={mean_l:.1f}, std={std_l:.1f}, bright_ratio={bright_ratio:.3f}). "
+            "Every video preview MUST display a clear title and STRATA branding."
+        )
+    return {"mean": round(mean_l, 2), "std": round(std_l, 2), "bright_ratio": round(bright_ratio, 4)}
+
+
+def _paste_framed_image(canvas, img_path, box, border_rgb, surface_rgb):
+    from PIL import Image, ImageDraw, ImageOps
+    x, y, w, h = box
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle((x - 4, y - 4, x + w + 4, y + h + 4), fill=surface_rgb, outline=border_rgb, width=3)
+    src = Image.open(img_path).convert("RGB")
+    fitted = ImageOps.fit(src, (w, h), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    canvas.paste(fitted, (x, y))
+
+
+def cmd_cover(args):
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        sys.exit("Pillow is required for `cover`. Install it (`pip install pillow`) or run via your project venv.")
+
+    t = load_tokens()
+    p = t["palette"]
+    ch = t["channels"][args.channel]
+    obsidian = _hex_rgb(p["obsidian"])
+    surface = _hex_rgb(p["surface"])
+    chalk = _hex_rgb(p["chalk"])
+    brass = _hex_rgb(p["brass"])
+    terra = _hex_rgb(p["terracotta"])
+    accent = _hex_rgb(ch["accent"] if args.channel != "parent" else p["terracotta"])
+
+    tpl_key = "reelsCover" if args.aspect == "9x16" else "thumbnail"
+    tpl_path = os.path.join(SKILL_ROOT, ch["assets"][tpl_key])
+    canvas = Image.open(tpl_path).convert("RGB")
+    draw = ImageDraw.Draw(canvas)
+
+    handle = (args.handle or ch["handle"]).strip()
+    kicker = (args.kicker or ch["name"]).upper().strip()
+    title = args.title.strip()
+    subtitle = (args.subtitle or "").strip()
+
+    if args.aspect == "9x16":
+        # Safe inside both 4:5 (y: 285..1635) and 3:4 (y: 240..1680) grid crops
+        cx = 540
+        pill_font = _load_pil_font("ui_bold", 24)
+        k_widths = [draw.textbbox((0, 0), c, font=pill_font)[2] for c in kicker]
+        k_w = sum(k_widths) + 6 * max(0, len(kicker) - 1)
+        pill_w = min(820, k_w + 68)
+        pill_h = 56
+        pill_x0, pill_y0 = cx - pill_w // 2, 378
+        draw.rectangle((pill_x0, pill_y0, pill_x0 + pill_w, pill_y0 + pill_h), fill=accent)
+        _draw_tracked(draw, kicker, (cx, pill_y0 + 15), pill_font, obsidian if accent == chalk else chalk, tracking=6, anchor="ma")
+
+        # Brass rule beneath kicker
+        draw.rectangle((cx - 48, 456, cx + 48, 460), fill=brass)
+
+        has_img = bool(args.image)
+        title_box_top = 500 if has_img else 585
+        title_box_h = 390 if has_img else 560
+        title_font, lines, line_h = _fit_title_lines(
+            draw, title, max_w=840, max_h=title_box_h, start_size=92 if has_img else 112, min_size=52, max_lines=4
+        )
+        block_h = line_h * len(lines)
+        start_y = title_box_top + (title_box_h - block_h) // 2
+        for i, ln in enumerate(lines):
+            _draw_accent_line(draw, ln, 0, start_y + i * line_h, title_font, chalk, brass if args.channel == "charitra" else accent, args.accent_word, center_x=cx)
+
+        if has_img:
+            _paste_framed_image(canvas, args.image, (132, 922, 816, 448), accent, surface)
+            if subtitle:
+                sub_font = _load_pil_font("ui_bold", 26)
+                _draw_tracked(draw, subtitle.upper(), (cx, 1404), sub_font, brass, tracking=4, anchor="ma")
+        else:
+            if subtitle:
+                sub_font = _load_pil_font("display_italic", 40)
+                sub_lines = _wrap_words(draw, subtitle, sub_font, 760)[:2]
+                sy = start_y + block_h + 52
+                for i, sl in enumerate(sub_lines):
+                    _draw_tracked(draw, sl, (cx, sy + i * 52), sub_font, brass, tracking=0, anchor="ma")
+                rule_y = sy + len(sub_lines) * 52 + 24
+                draw.rectangle((cx - 44, rule_y, cx + 44, rule_y + 3), fill=accent)
+
+        # Handle cleanly below the built-in STRATA miniature emblem (y ≈ 1525)
+        h_font = _load_pil_font("ui_bold", 24)
+        _draw_tracked(draw, handle, (cx, 1580), h_font, chalk, tracking=4, anchor="ma")
+        check_box = (68, 285, 944, 1350)
+    else:
+        # 16:9 YouTube thumbnail — left 57% title zone (x: 84..700), right emblem already on template
+        left_x = 88
+        max_w = 604
+        pill_font = _load_pil_font("ui_bold", 20)
+        k_widths = [draw.textbbox((0, 0), c, font=pill_font)[2] for c in kicker]
+        k_w = sum(k_widths) + 5 * max(0, len(kicker) - 1)
+        pill_w = min(max_w, k_w + 48)
+        draw.rectangle((left_x, 96, left_x + pill_w, 144), fill=accent)
+        _draw_tracked(draw, kicker, (left_x + 24, 109), pill_font, obsidian if accent == chalk else chalk, tracking=5, anchor="la")
+
+        draw.rectangle((left_x, 168, left_x + 68, 173), fill=brass)
+
+        title_font, lines, line_h = _fit_title_lines(draw, title, max_w=max_w, max_h=340, start_size=90, min_size=48, max_lines=4)
+        block_h = line_h * len(lines)
+        start_y = 200 + max(0, (320 - block_h) // 2)
+        for i, ln in enumerate(lines):
+            _draw_accent_line(draw, ln, left_x, start_y + i * line_h, title_font, chalk, terra if args.channel == "parent" else brass, args.accent_word)
+
+        if subtitle:
+            sub_font = _load_pil_font("display_italic", 26)
+            draw.text((left_x, 548), subtitle, font=sub_font, fill=brass)
+
+        h_font = _load_pil_font("ui_bold", 20)
+        _draw_tracked(draw, handle, (left_x, 610), h_font, chalk, tracking=3, anchor="la")
+        check_box = (44, 44, 1192, 632)
+
+    stats = _check_image_not_blank(canvas, label=f"{args.aspect} cover", box=check_box)
+    out_path = os.path.abspath(args.output)
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    canvas.save(out_path, "PNG", optimize=True)
+    print(f"Wrote branded {args.aspect} cover: {out_path} (non-blank check OK: {stats})")
+
+
+def _probe_stream_size(video_path):
+    r = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", video_path],
+        capture_output=True, text=True, check=True,
+    )
+    w, h = r.stdout.strip().split("x")
+    return int(w), int(h)
+
+
+def verify_preview_frame(video_path, at_sec=0.1):
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        sys.exit("ffmpeg and ffprobe are required on PATH.")
+    try:
+        from PIL import Image
+    except ImportError:
+        sys.exit("Pillow is required for `verify-preview`.")
+    w, h = _probe_stream_size(video_path)
+    cmd = [
+        "ffmpeg", "-v", "error", "-ss", f"{at_sec:.3f}", "-i", video_path,
+        "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
+    ]
+    r = subprocess.run(cmd, capture_output=True, check=True)
+    expected = w * h * 3
+    if len(r.stdout) < expected:
+        raise RuntimeError(f"Could not decode preview frame at {at_sec}s from {video_path}.")
+    img = Image.frombytes("RGB", (w, h), r.stdout[:expected])
+    box = (int(w * 0.06), int(h * 0.15), int(w * 0.94), int(h * 0.85)) if h > w else (int(w * 0.04), int(h * 0.06), int(w * 0.96), int(h * 0.94))
+    return _check_image_not_blank(img, label=f"preview frame @{at_sec:.2f}s", box=box)
+
+
+def cmd_prepend_cover(args):
+    if not shutil.which("ffmpeg"):
+        sys.exit("ffmpeg is required on PATH.")
+    w, h = (1920, 1080) if args.aspect == "16x9" else (1080, 1920)
+    dur = float(args.duration)
+    if dur < 0.2 or dur > 2.0:
+        sys.exit("--duration must be between 0.2 and 2.0 seconds (recommended: 0.4).")
+
+    def has_audio(p):
+        r = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0", p],
+            capture_output=True, text=True,
+        )
+        return bool(r.stdout.strip())
+
+    def vid_dur(p):
+        r = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
+            capture_output=True, text=True, check=True,
+        )
+        return float(r.stdout.strip())
+
+    a1 = "[1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[a1];" if has_audio(args.input) else f"anullsrc=r=48000:cl=stereo:d={vid_dur(args.input):.3f}[a1];"
+    fc = (
+        f"[0:v]scale={w}:{h}:force_original_aspect_ratio=decrease,"
+        f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=#0D1117,setsar=1,fps=30,format=yuv420p[v0];"
+        f"[1:v]scale={w}:{h}:force_original_aspect_ratio=decrease,"
+        f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=#0D1117,setsar=1,fps=30,format=yuv420p[v1];"
+        f"anullsrc=r=48000:cl=stereo:d={dur:.3f}[a0];"
+        f"{a1}"
+        "[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]"
+    )
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)) or ".", exist_ok=True)
+    subprocess.run([
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+        "-loop", "1", "-t", f"{dur:.3f}", "-i", args.cover,
+        "-i", args.input,
+        "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+        args.output,
+    ], check=True)
+    stats = verify_preview_frame(args.output, at_sec=min(0.1, dur / 2.0))
+    print(f"Wrote {args.output} with {dur:.2f}s branded opening preview frame (non-blank check OK: {stats}).")
+
+
+def cmd_verify_preview(args):
+    stats = verify_preview_frame(args.video, at_sec=float(args.at))
+    print(f"OK: {args.video} preview frame @{args.at:.2f}s is non-blank ({stats}).")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Kriya Katha Studios STRATA Brand Helper")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -192,8 +528,39 @@ def main():
     p_in.add_argument("--aspect", required=True, choices=["16x9", "9x16"])
     p_in.add_argument("--output", required=True)
 
+    p_cov = sub.add_parser("cover", help="Generate required branded preview/cover PNG on official STRATA template")
+    p_cov.add_argument("--channel", default="parent", choices=["parent", "mythos", "charitra", "vidhi"])
+    p_cov.add_argument("--aspect", default="9x16", choices=["9x16", "16x9"])
+    p_cov.add_argument("--title", required=True, help="Short 2-6 word video hook title")
+    p_cov.add_argument("--accent-word", default="", help="Optional word in title to highlight")
+    p_cov.add_argument("--kicker", default="", help="Optional top kicker pill text (defaults to channel name)")
+    p_cov.add_argument("--subtitle", default="", help="Optional short date/tease line")
+    p_cov.add_argument("--handle", default="", help="Optional handle override (e.g. @kriyacharithra)")
+    p_cov.add_argument("--image", default="", help="Optional hero still PNG/JPG framed inside safe zone")
+    p_cov.add_argument("--output", required=True)
+
+    p_pc = sub.add_parser("prepend-cover", help="Embed branded cover PNG at t=0.0s as the opening preview frame")
+    p_pc.add_argument("--cover", required=True)
+    p_pc.add_argument("--input", required=True)
+    p_pc.add_argument("--aspect", default="9x16", choices=["9x16", "16x9"])
+    p_pc.add_argument("--duration", type=float, default=0.4, help="Opening preview frame hold in seconds (default: 0.4)")
+    p_pc.add_argument("--output", required=True)
+
+    p_vp = sub.add_parser("verify-preview", help="Verify a video's preview frame is not blank or near-black")
+    p_vp.add_argument("--video", required=True)
+    p_vp.add_argument("--at", type=float, default=0.1, help="Timestamp in seconds to sample (default: 0.1)")
+
     args = ap.parse_args()
-    {"tokens": cmd_tokens, "list": cmd_list, "inject": cmd_inject, "outro": cmd_outro, "intro": cmd_intro}[args.cmd](args)
+    {
+        "tokens": cmd_tokens,
+        "list": cmd_list,
+        "inject": cmd_inject,
+        "outro": cmd_outro,
+        "intro": cmd_intro,
+        "cover": cmd_cover,
+        "prepend-cover": cmd_prepend_cover,
+        "verify-preview": cmd_verify_preview,
+    }[args.cmd](args)
 
 
 if __name__ == "__main__":
